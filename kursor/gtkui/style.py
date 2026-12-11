@@ -43,3 +43,26 @@ def font_families() -> list[str]:
     except Exception:
         names = []
     return sorted(set(names), key=str.lower)
+
+
+def _block_wheel(widget: Gtk.Widget, _event) -> bool:
+    """Scrolling over a slider, list or number box scrolls the page, not the value.
+
+    A typed-in number box keeps the wheel while it has the keyboard focus."""
+    if isinstance(widget, Gtk.SpinButton) and widget.has_focus():
+        return False
+    widget.stop_emission_by_name("scroll-event")
+    return False  # not handled: the event goes on to the scrolled page
+
+
+def guard_wheel(root: Gtk.Widget) -> None:
+    """Stop the mouse wheel from changing values by accident (it used to change
+    the theme or the crosshair while you scrolled a page)."""
+    stack = [root]
+    while stack:
+        w = stack.pop()
+        if isinstance(w, (Gtk.Scale, Gtk.ComboBox, Gtk.SpinButton)) and not getattr(w, "_kursor_wheel", False):
+            w._kursor_wheel = True
+            w.connect("scroll-event", _block_wheel)
+        if isinstance(w, Gtk.Container):
+            w.forall(stack.append)

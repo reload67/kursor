@@ -24,9 +24,13 @@ Trigger = Callable[[str, str], None]   # (action, argument)
 
 
 class Dispatcher:
-    def __init__(self, trigger: Trigger, is_blocked: Callable[[], bool] = lambda: False) -> None:
+    def __init__(self, trigger: Trigger, is_blocked: Callable[[], bool] = lambda: False,
+                 is_typing: Callable[[], bool] | None = None) -> None:
         self.trigger = trigger
-        self.is_blocked = is_blocked  # e.g. True while the settings window has focus
+        self.is_blocked = is_blocked  # aim: True while a Kursor window has focus
+        # keys and buttons: True only while typing in a Kursor text field or recording
+        # a shortcut, so a crosshair's key also works with the Kursor window in front
+        self.is_typing = is_typing or is_blocked
         self.enabled = True
         self._keys: dict[str, tuple[str, str]] = {}
         self._pads: dict[frozenset, tuple[str, str]] = {}
@@ -128,7 +132,7 @@ class Dispatcher:
             active = self.enabled
         if cap and cap[0] == "key":
             cap[1](combo)
-        elif hit and active and not self.is_blocked():
+        elif hit and active and not self.is_typing():
             self.trigger(*hit)
 
     def pad_event(self, name: str, down: bool) -> None:
@@ -149,7 +153,7 @@ class Dispatcher:
                     self._pad_peak |= self._pad_down
                 hit = self._pads.get(frozenset(self._pad_down))
                 active = self.enabled
-            if not capturing and hit and active and not self.is_blocked():
+            if not capturing and hit and active and not self.is_typing():
                 self.trigger(*hit)
             return
         self._pad_down.discard(name)
@@ -425,12 +429,13 @@ class Hotkeys:
 
     def __init__(self, handler: Trigger, post: Callable[[Callable], None],
                  is_blocked: Callable[[], bool] = lambda: False,
-                 status: Callable[[str], None] | None = None) -> None:
+                 status: Callable[[str], None] | None = None,
+                 is_typing: Callable[[], bool] | None = None) -> None:
         self.post = post
         self._status = status or (lambda msg: print(msg, file=sys.stderr))
         self.messages: list[str] = []
         self.dispatcher = Dispatcher(lambda action, arg: post(lambda: handler(action, arg)),
-                                     is_blocked)
+                                     is_blocked, is_typing)
         self.backends: list[_ThreadBackend] = []
 
     def _say(self, msg: str) -> None:

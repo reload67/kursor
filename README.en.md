@@ -58,7 +58,8 @@ on/off switch), a **sidebar** with the pages, and the content in the middle.
   crosshair; pick the aiming crosshair, whether to use the right mouse button and which
   controller button (default `LT`). On Linux the mouse is opened **only** while aiming is
   on, and only its right button is read.
-* While one of Kursor's windows has the keyboard, shortcuts are ignored (so you can type).
+* Shortcuts also work with the Kursor window in front; they are ignored only while you type
+  in a text field (search, name, key) or while you are recording a shortcut.
 * **How it works** – *Linux*: reads `/dev/input` through **python-evdev** (works on Wayland
   too, where apps can't grab global keys). You must be in the `input` group:
   `sudo usermod -aG input $USER`, then log in again. *Windows/macOS*: `pynput` for the

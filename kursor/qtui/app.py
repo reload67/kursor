@@ -7,9 +7,11 @@ import signal
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, Signal, Slot
+from PySide6.QtCore import QEvent, QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QAction, QFontDatabase, QIcon
-from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
+from PySide6.QtWidgets import (QAbstractScrollArea, QAbstractSlider, QAbstractSpinBox,
+                               QApplication, QComboBox, QLineEdit, QMenu, QPlainTextEdit,
+                               QScrollBar, QSystemTrayIcon, QTextEdit)
 
 from .. import ipc
 from ..appcore import CoreMixin
@@ -35,6 +37,26 @@ class _Invoker(QObject):
         fn()
 
 
+class WheelGuard(QObject):
+    """Scrolling over a slider, list or number box scrolls the page instead of
+    changing the value (it used to change the theme or the crosshair by accident).
+    A number box you clicked into keeps the wheel."""
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt API)
+        if event.type() != QEvent.Wheel or not isinstance(obj, (QComboBox, QAbstractSlider, QAbstractSpinBox)):
+            return False
+        if isinstance(obj, QAbstractSpinBox) and obj.hasFocus():
+            return False
+        if isinstance(obj, QScrollBar):
+            return False  # scroll bars are what the wheel is for
+        area = obj.parent()
+        while area is not None and not isinstance(area, QAbstractScrollArea):
+            area = area.parent()
+        if area is not None:
+            QApplication.sendEvent(area.verticalScrollBar(), event)
+        return True
+
+
 class App(CoreMixin):
     backend_name = "qt"
 
@@ -55,7 +77,13 @@ class App(CoreMixin):
         self._save_timer.setSingleShot(True)
         self._save_timer.timeout.connect(self.flush_save)
         self.server = ipc.ThreadServer(self.handle, ipc.future_runner(self.post))
-        self.hotkeys = Hotkeys(self.on_trigger, self.post, self.settings_focused)
+        self.recording_key = False   # a "Registra" button is waiting for a key
+        self._typing = False         # read by the input thread, written on the UI thread
+        self.qapp.focusChanged.connect(self._focus_changed)
+        self._wheel_guard = WheelGuard()
+        self.qapp.installEventFilter(self._wheel_guard)
+        self.hotkeys = Hotkeys(self.on_trigger, self.post, self.settings_focused,
+                               is_typing=lambda: self._typing or self.recording_key)
         self.tray: QSystemTrayIcon | None = None
         self.apply_style()
 
@@ -124,6 +152,10 @@ class App(CoreMixin):
             return False
         wins = [w for w in (self.settings and self.settings.win, self.chat and self.chat.win) if w]
         return any(active is w or w.isAncestorOf(active) or active.parent() is w for w in wins)
+
+    def _focus_changed(self, _old, new) -> None:
+        self._typing = isinstance(new, (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox)) or (
+            isinstance(new, QComboBox) and new.isEditable())
 
     def open_settings(self) -> None:
         from .settings import SettingsWindow

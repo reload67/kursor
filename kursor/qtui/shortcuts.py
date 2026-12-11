@@ -77,6 +77,7 @@ class ShortcutRow(QWidget):
         if self.kind == "key":
             self.record.setText(_("Premi un tasto… (Esc annulla)"))
             QApplication.instance().installEventFilter(self)
+            self.app.recording_key = True  # the key being recorded must not switch crosshair
         else:
             self.record.setText(_("Premi i pulsanti del controller…"))
             self.app.hotkeys.capture_pad(self._got)
@@ -84,6 +85,7 @@ class ShortcutRow(QWidget):
     def _stop(self) -> None:
         if self.kind == "key":
             QApplication.instance().removeEventFilter(self)
+            self.app.recording_key = False
         else:
             self.app.hotkeys.cancel_capture()
         self.recording = False

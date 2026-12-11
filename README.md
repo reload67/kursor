@@ -59,7 +59,8 @@ interruttore acceso/spento), **barra laterale** con le pagine e il contenuto al 
   mirino; scegli il mirino di mira, se usare il tasto destro del mouse e quale pulsante
   del controller (predefinito `LT`). Su Linux il mouse viene aperto **solo** se la mira è
   attiva, e si legge solo il tasto destro.
-* Mentre una finestra di Kursor ha la tastiera, le scorciatoie sono ignorate (così puoi digitare).
+* Le scorciatoie funzionano anche con la finestra di Kursor davanti; sono ignorate solo mentre
+  scrivi in un campo di testo (ricerca, nome, chiave) o mentre stai registrando un tasto.
 * **Come funziona** – *Linux*: legge `/dev/input` con **python-evdev** (funziona anche su
   Wayland, dove le app non possono prenotare tasti globali). Serve far parte del gruppo
   `input`: `sudo usermod -aG input $USER` e poi riaccedi. *Windows/macOS*: `pynput` per la

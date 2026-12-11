@@ -120,6 +120,8 @@ class SettingsWindow(OptionPagesMixin):
         self.status.set_margin_bottom(6)
         content.pack_start(self.status, False, False, 0)
         self.reload()
+        style.guard_wheel(self.win)
+        app.watch_typing(self.win)
         self.show_page(getattr(app, "settings_page", "library"))
 
     # -- window ---------------------------------------------------------
@@ -1034,6 +1036,7 @@ class SettingsWindow(OptionPagesMixin):
                 self._rebuild_library()
                 self._rebuild_profile_shortcuts()
                 self._fill_profile_combos()
+                style.guard_wheel(self.win)
             for name in self._cards:
                 self._refresh_card(name)
             self._select_active()

@@ -34,6 +34,7 @@ class ChatWindow:
 
         win = self.win = Gtk.Window(title=_("Assistente Kursor"))
         style.mark(win)
+        app.watch_typing(win)
         win.set_default_size(460, 640)
         try:
             win.set_icon_from_file(str(ASSETS / "assistant.png"))

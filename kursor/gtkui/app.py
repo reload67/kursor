@@ -46,7 +46,11 @@ class App(CoreMixin):
         self._show_settings = show_settings
         self._save_source = 0
         self.post = post
-        self.hotkeys = Hotkeys(self.on_trigger, post, self.settings_focused)
+        self.recording_key = False   # a "Registra" button is waiting for a key
+        self._typing = False         # read by the input thread, written on the UI thread
+        self._typing_source = 0
+        self.hotkeys = Hotkeys(self.on_trigger, post, self.settings_focused,
+                               is_typing=lambda: self._typing or self.recording_key)
         self.server = ipc.Server(self.handle)
         self.apply_style()
 
@@ -116,6 +120,27 @@ class App(CoreMixin):
         wins = [w for w in (self.settings and self.settings.win, self.chat and self.chat.win) if w]
         return any(w.is_active() or any(c.is_active() for c in Gtk.Window.list_toplevels()
                                         if c.get_transient_for() is w) for w in wins)
+
+    def watch_typing(self, win: Gtk.Window) -> None:
+        """Keep `_typing` current while one of our windows (or its dialogs) is in front."""
+        win.connect("set-focus", lambda *_a: self._update_typing())
+        win.connect("notify::is-active", lambda *_a: self._update_typing())
+
+    def _update_typing(self) -> bool:
+        wins = [w for w in (self.settings and self.settings.win, self.chat and self.chat.win) if w]
+        dialogs = [w for w in Gtk.Window.list_toplevels()
+                   if w.get_visible() and w not in wins and w.get_transient_for() in wins]
+        front = [w for w in wins + dialogs if w.is_active()]
+        self._typing = any(isinstance(w.get_focus(), (Gtk.Entry, Gtk.TextView)) for w in front)
+        # a dialog emits no signal we listen to: check again while one is open or we are in front
+        if (front or dialogs) and not self._typing_source:
+            self._typing_source = GLib.timeout_add(150, self._poll_typing)
+        return False
+
+    def _poll_typing(self) -> bool:
+        self._typing_source = 0
+        self._update_typing()
+        return False
 
     def open_settings(self) -> None:
         from .settings import SettingsWindow

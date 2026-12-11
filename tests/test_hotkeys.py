@@ -85,7 +85,7 @@ class DispatcherKeyboard(unittest.TestCase):
         press(self.d, "KEY_1"); release(self.d, "KEY_1")
         self.assertEqual(self.hits, [])
         self.d.enabled = True
-        self.d.is_blocked = lambda: True   # e.g. typing in the settings window
+        self.d.is_typing = lambda: True   # typing in a Kursor text field
         press(self.d, "KEY_1"); release(self.d, "KEY_1")
         self.assertEqual(self.hits, [])
 

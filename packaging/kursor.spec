@@ -33,7 +33,7 @@ if is_mac:
         coll, name="Kursor.app", icon=icon, bundle_identifier="app.kursor.overlay",
         info_plist={
             "CFBundleDisplayName": "Kursor",
-            "CFBundleShortVersionString": "3.2.0",
+            "CFBundleShortVersionString": "3.2.1",
             "LSUIElement": True,           # menu-bar app, no Dock icon
             "NSHighDPIRequired": False,
             "NSInputMonitoringUsageDescription":

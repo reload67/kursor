@@ -156,6 +156,24 @@ class AimDispatcher(unittest.TestCase):
         self.d.aim_event("mouse", False)
         self.assertEqual(self.fired, [])
 
+    def test_keys_work_with_our_window_in_front_unless_typing(self):
+        typing = [False]
+        d = Dispatcher(lambda a, b: self.fired.append((a, b)), lambda: True, lambda: typing[0])
+        d.set_bindings([("key", "l", "profile", "Red dot"), ("pad", "a", "next", "")], True)
+        d.key_event("l", True)
+        d.key_event("l", False)
+        d.pad_event("a", True)
+        d.pad_event("a", False)
+        self.assertEqual(self.fired, [("profile", "Red dot"), ("next", "")])
+        typing[0] = True   # typing a name, or recording a shortcut
+        d.key_event("l", True)
+        d.key_event("l", False)
+        self.assertEqual(len(self.fired), 2)
+        d.set_aim(True, "", True)
+        typing[0] = False
+        d.aim_event("mouse", True)  # aim still waits until our window is not in front
+        self.assertEqual(len(self.fired), 2)
+
     def test_disabling_releases(self):
         self.d.set_aim(True, "", True)
         self.d.aim_event("mouse", True)

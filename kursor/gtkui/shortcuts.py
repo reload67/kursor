@@ -47,10 +47,15 @@ class ShortcutRow(Gtk.Box):
         self.clear = Gtk.Button(label="✕")
         self.clear.set_tooltip_text(_("Cancella"))
         self.record.connect("clicked", self._start)
+        self.connect("destroy", self._on_destroy)
         self.clear.connect("clicked", self._clear)
         for w in (self.label, self.record, self.clear):
             self.pack_start(w, w is self.label, w is self.label, 0)
         self.refresh()
+
+    def _on_destroy(self, *_a) -> None:
+        if self.kind == "key" and self._handler > 0:
+            self.app.recording_key = False
 
     def _pretty(self, combo: str) -> str:
         shown = keys.pretty_combo(combo) if self.kind == "key" else keys.pretty_pad(combo)
@@ -68,6 +73,7 @@ class ShortcutRow(Gtk.Box):
         if self.kind == "key":
             self._top = self.get_toplevel()
             self._handler = self._top.connect("key-press-event", self._on_key)
+            self.app.recording_key = True  # the key being recorded must not switch crosshair
         else:
             self._handler = -1
             self.app.hotkeys.capture_pad(self._got)
@@ -75,6 +81,7 @@ class ShortcutRow(Gtk.Box):
     def _stop(self) -> None:
         if self.kind == "key" and self._top is not None and self._handler > 0:
             self._top.disconnect(self._handler)
+            self.app.recording_key = False
         elif self.kind == "pad":
             self.app.hotkeys.cancel_capture()
         self._handler, self._top = 0, None

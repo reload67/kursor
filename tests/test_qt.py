@@ -282,6 +282,46 @@ class QtBackend(unittest.TestCase):
             app.settings.win.close()
             app.chat.win.close()
 
+    def test_wheel_scrolls_the_page_not_the_values(self):
+        from PySide6.QtCore import QPoint, QPointF, Qt
+        from PySide6.QtGui import QWheelEvent
+        from PySide6.QtWidgets import QApplication, QScrollArea
+
+        def wheel(widget):
+            pos = QPointF(widget.width() / 2, widget.height() / 2)
+            ev = QWheelEvent(pos, widget.mapToGlobal(pos), QPoint(0, 0), QPoint(0, -120),
+                             Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False)
+            QApplication.sendEvent(widget, ev)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._app(tmp)
+            app.open_settings()
+            sw = app.settings
+            w = sw.widgets
+            sw.win.resize(900, 420)
+            sw.show_page("shortcuts")
+            QApplication.processEvents()
+            mode = w["aim_mode"].currentIndex()
+            area = w["aim_mode"].parent()
+            while not isinstance(area, QScrollArea):
+                area = area.parent()
+            for _ in range(3):
+                wheel(w["aim_mode"])
+            self.assertEqual(w["aim_mode"].currentIndex(), mode)
+            self.assertGreater(area.verticalScrollBar().value(), 0)
+            sw.open_settings_category("look")
+            theme = app.store.ui["theme"]
+            wheel(w["theme"])
+            wheel(w["font_size"])
+            self.assertEqual(app.store.ui["theme"], theme)
+            # typing in a field holds shortcuts back; buttons do not
+            w["ai_key"].setFocus()
+            app._focus_changed(None, w["ai_key"])
+            self.assertTrue(app.hotkeys.dispatcher.is_typing())
+            app._focus_changed(w["ai_key"], w["restore"])
+            self.assertFalse(app.hotkeys.dispatcher.is_typing())
+            app.settings.win.close()
+
 
 if __name__ == "__main__":
     unittest.main()
