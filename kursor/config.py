@@ -80,6 +80,7 @@ class Crosshair:
     # shortcuts that switch to this crosshair ("" = none)
     hotkey: str = ""       # keyboard, e.g. "1" or "ctrl+shift+l"
     pad_button: str = ""   # controller, e.g. "lb+a"
+    favorite: bool = False  # starred in the library
 
     @classmethod
     def from_dict(cls, data: Any) -> "Crosshair":
@@ -224,15 +225,34 @@ def config_path() -> Path:
 
 
 # --- app-wide settings (not per crosshair) ---------------------------------
-THEMES = ("aurora", "midnight", "light", "bubblegum", "forest", "system")
+THEMES = ("ember", "aurora", "midnight", "light", "bubblegum", "forest", "system")
 HOTKEY_ACTIONS = ("toggle", "next", "prev", "settings")
 ACTION_LABELS = {"toggle": "Mostra / nascondi", "next": "Mirino successivo",
                  "prev": "Mirino precedente", "settings": "Apri le impostazioni"}
 DEFAULT_HOTKEYS = {"toggle": "ctrl+alt+k", "next": "ctrl+alt+n", "prev": "ctrl+alt+p",
                    "settings": "ctrl+alt+s"}
-DEFAULT_UI = {"theme": "aurora", "accent": "", "font": "", "font_size": 10, "radius": 10}
+DEFAULT_UI = {"theme": "ember", "accent": "", "font": "", "font_size": 10, "radius": 10}
 DEFAULT_AI = {"mode": "local", "api_key": "", "model": "claude-haiku-5-5"}
 AI_MODES = ("local", "claude")
+# "Aim": while the right mouse button (or a controller button) is held, the
+# crosshair is hidden ("hide") or another one is shown ("swap").
+AIM_MODES = ("off", "hide", "swap")
+DEFAULT_AIM = {"mode": "off", "profile": "", "mouse": True, "pad": "lt"}
+
+
+def clean_aim(data: Any) -> dict[str, Any]:
+    out = dict(DEFAULT_AIM)
+    if isinstance(data, dict):
+        if data.get("mode") in AIM_MODES:
+            out["mode"] = data["mode"]
+        if isinstance(data.get("profile"), str) and len(data["profile"]) <= 200:
+            out["profile"] = data["profile"]
+        if isinstance(data.get("mouse"), bool):
+            out["mouse"] = data["mouse"]
+        if "pad" in data:
+            pad = data["pad"]
+            out["pad"] = pad if isinstance(pad, str) and pad in keys.PAD_BUTTONS else ""
+    return out
 
 
 def clean_ui(data: Any) -> dict[str, Any]:
@@ -294,6 +314,7 @@ class Store:
         self.ai: dict[str, str] = clean_ai(None)
         self.hotkeys: dict[str, dict[str, str]] = clean_hotkeys(None)
         self.hotkeys_enabled: bool = True
+        self.aim: dict[str, Any] = clean_aim(None)
 
     # -- persistence -------------------------------------------------
     @classmethod
@@ -325,6 +346,7 @@ class Store:
             store.hotkeys = clean_hotkeys(data.get("hotkeys"))
             if isinstance(data.get("hotkeys_enabled"), bool):
                 store.hotkeys_enabled = data["hotkeys_enabled"]
+            store.aim = clean_aim(data.get("aim"))
             lang = data.get("language", "it")  # files from before translations were Italian
             store.language = lang if lang in i18n.CHOICES else "auto"
         i18n.set_language(store.language)
@@ -349,6 +371,7 @@ class Store:
             "ai": self.ai,
             "hotkeys": self.hotkeys,
             "hotkeys_enabled": self.hotkeys_enabled,
+            "aim": self.aim,
             "profiles": {n: c.to_dict() for n, c in self.profiles.items()},
         }
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -367,6 +390,22 @@ class Store:
     # -- profile operations -------------------------------------------
     def names(self) -> list[str]:
         return list(self.profiles)
+
+    def import_profile(self, name: str, ch: Crosshair, activate: bool = True) -> str:
+        """Add a crosshair that came from outside (share code); returns its name."""
+        previous = self.active
+        final = self.add(name, ch)
+        self.profiles[final].favorite = False
+        if not activate:
+            self.active = previous
+        return final
+
+    def apply_position_to_all(self) -> int:
+        """Copy the active crosshair's position and monitor to every crosshair."""
+        cur = self.current()
+        for ch in self.profiles.values():
+            ch.offset_x, ch.offset_y, ch.monitor = cur.offset_x, cur.offset_y, cur.monitor
+        return len(self.profiles)
 
     def current(self) -> Crosshair:
         return self.profiles[self.active]
@@ -408,6 +447,8 @@ class Store:
         self.profiles = {(new if n == old else n): c for n, c in self.profiles.items()}
         if self.active == old:
             self.active = new
+        if self.aim["profile"] == old:
+            self.aim["profile"] = new
         return new
 
     def add_missing_presets(self) -> int:
@@ -459,6 +500,8 @@ class Store:
         names = self.names()
         idx = names.index(name)
         del self.profiles[name]
+        if self.aim["profile"] == name:
+            self.aim["profile"] = ""
         if not self.profiles:
             self._seed()
         elif self.active == name:

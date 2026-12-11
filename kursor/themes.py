@@ -8,6 +8,9 @@ from typing import Any
 
 # name -> palette. g1/g2: the two ends of the accent gradient.
 PALETTES: dict[str, dict[str, str]] = {
+    "ember": dict(dark="1", bg="#121214", panel="#18181b", card="#222226", input="#1a1a1d",
+                  text="#ececef", muted="#9b9ba3", border="#2d2d32", g1="#ff8a1f", g2="#ff5a1f",
+                  on_accent="#1b0f03"),
     "aurora": dict(dark="1", bg="#0e1420", panel="#161e30", card="#1d2740", input="#101727",
                    text="#e9eefc", muted="#8b98b8", border="#2a3552", g1="#7fe3d6", g2="#b18cf0",
                    on_accent="#0b1020"),
@@ -24,7 +27,7 @@ PALETTES: dict[str, dict[str, str]] = {
                    text="#e3f4ea", muted="#86a898", border="#254036", g1="#5be39a", g2="#9be15d",
                    on_accent="#07130d"),
 }
-THEME_LABELS = {"aurora": "Aurora", "midnight": "Midnight", "light": "Light",
+THEME_LABELS = {"ember": "Ember", "aurora": "Aurora", "midnight": "Midnight", "light": "Light",
                 "bubblegum": "Bubblegum", "forest": "Forest", "system": "Sistema (tema nativo)"}
 
 
@@ -77,6 +80,19 @@ def gtk_css(ui: dict[str, Any]) -> str:
         fam = f"font-family: {_quoted(font)};" if font else ""
         out.append(f".kursor, .kursor * {{ {fam} font-size: {size}pt; }}")
         out.append(f"menu, menuitem, tooltip, popover {{ {fam} font-size: {size}pt; }}")
+    # layout rules that also apply to the native ("system") theme
+    out.append(f"""
+.kursor .title-big {{ font-size: 150%; font-weight: 800; }}
+.kursor .page-title {{ font-size: 140%; font-weight: 800; }}
+.kursor .section-title {{ font-weight: 700; font-size: 85%; }}
+.kursor .setting-name {{ font-weight: 600; }}
+.kursor .kbd {{ font-size: 85%; padding: 1px 6px; border-radius: 5px;
+    border: 1px solid rgba(128, 128, 128, 0.45); }}
+.kursor button.nav {{ padding: 8px 12px; }}
+.kursor button.nav label {{ font-weight: 600; }}
+.kursor button.star {{ padding: 0 4px; min-height: 0; min-width: 0; }}
+.kursor .cards flowboxchild {{ padding: 6px; border-radius: {int(ui.get("radius", 10)) + 2}px; }}
+""")
     if pal is None:
         return "\n".join(out)
     r = int(pal["radius"])
@@ -127,7 +143,6 @@ def gtk_css(ui: dict[str, Any]) -> str:
     min-height: 8px; }}
 .kursor scrollbar {{ background-color: transparent; border: none; }}
 .kursor paned > separator {{ background-color: {pal['border']}; min-width: 1px; }}
-.kursor .title-big {{ font-size: 150%; font-weight: 800; }}
 .kursor .bubble-user {{ background-image: {g}; color: {pal['on_accent']}; border-radius: {r + 6}px;
     padding: 8px 12px; }}
 .kursor .bubble-user label {{ color: {pal['on_accent']}; }}
@@ -135,6 +150,36 @@ def gtk_css(ui: dict[str, Any]) -> str:
     border-radius: {r + 6}px; padding: 8px 12px; }}
 .kursor .chip {{ border-radius: 99px; padding: 3px 12px; background-color: {pal['card']}; }}
 .kursor .note {{ color: {pal['muted']}; font-size: 90%; }}
+.kursor .topbar {{ background-color: {pal['panel']}; border-bottom: 1px solid {pal['border']}; }}
+.kursor .sidebar {{ background-color: {pal['panel']}; border-right: 1px solid {pal['border']}; }}
+.kursor .inspector {{ background-color: {pal['panel']}; border-left: 1px solid {pal['border']}; }}
+.kursor .subnav {{ border-right: 1px solid {pal['border']}; }}
+.kursor .toolbar {{ border-bottom: 1px solid {pal['border']}; }}
+.kursor button.nav {{ background-color: transparent; background-image: none; border: none;
+    border-radius: {r}px; box-shadow: none; color: {pal['muted']}; }}
+.kursor button.nav label {{ color: {pal['muted']}; }}
+.kursor button.nav:hover {{ background-color: {pal['card']}; }}
+.kursor button.nav:checked {{ background-image: none; background-color: {pal['card']};
+    box-shadow: inset 3px 0 {pal['g1']}; color: {pal['g1']}; }}
+.kursor .subnav button.nav:checked {{ box-shadow: inset 0 0 0 1px {pal['g1']}; }}
+.kursor button.nav:checked label {{ color: {pal['text']}; }}
+.kursor .section-title {{ color: {pal['muted']}; }}
+.kursor .setting-card {{ background-color: {pal['panel']}; border: 1px solid {pal['border']};
+    border-radius: {r}px; }}
+.kursor .setting-card separator {{ background-color: {pal['border']}; min-height: 1px; }}
+.kursor .cards flowboxchild {{ background-color: {pal['card']}; border: 1px solid {pal['border']}; }}
+.kursor .cards flowboxchild:hover {{ background-color: {pal['card']}; border-color: {pal['muted']}; }}
+.kursor .cards flowboxchild:selected {{ background-image: none; background-color: {pal['card']};
+    border: 2px solid {pal['g1']}; }}
+.kursor .cards flowboxchild:selected label {{ color: {pal['text']}; }}
+.kursor .name-pill {{ background-color: {pal['input']}; border-radius: {r}px; padding: 3px 10px; }}
+.kursor .kbd {{ background-color: {pal['input']}; border-color: {pal['border']}; color: {pal['muted']}; }}
+.kursor button.star {{ background-color: transparent; background-image: none; border: none;
+    box-shadow: none; }}
+.kursor button.star label {{ color: {pal['muted']}; }}
+.kursor button.star.on label {{ color: {pal['g1']}; }}
+.kursor button.accent {{ background-image: {g}; border-color: transparent; }}
+.kursor button.accent label {{ color: {pal['on_accent']}; }}
 menu, .popup, popover, popover.background {{ background-color: {pal['panel']};
     color: {pal['text']}; border: 1px solid {pal['border']}; border-radius: {r}px; }}
 menuitem:hover, modelbutton:hover {{ background-color: {pal['card']}; }}
@@ -155,6 +200,13 @@ def qt_qss(ui: dict[str, Any]) -> str:
     size = int(ui.get("font_size", 10))
     fam = f"font-family: {_quoted(font)};" if font else ""
     base = f"* {{ {fam} font-size: {size}pt; }}" if (font or size != 10) else ""
+    base += """
+QLabel#pageTitle { font-size: 16pt; font-weight: 800; }
+QLabel#titleBig { font-size: 15pt; font-weight: 800; }
+QLabel#sectionTitle { font-weight: bold; }
+QLabel#settingName { font-weight: 600; }
+QToolButton#star { font-size: 13pt; }
+"""
     if pal is None:
         return base
     r = int(pal["radius"])
@@ -214,4 +266,27 @@ QFrame#bubbleBot QLabel, QFrame#bubbleUser QLabel {{ background: transparent; bo
 QFrame#bubbleUser QLabel {{ color: {pal['on_accent']}; }}
 QLabel#note {{ color: {pal['muted']}; }}
 QPushButton#chip {{ border-radius: 12px; padding: 3px 12px; }}
+QWidget#topbar {{ background: {pal['panel']}; border-bottom: 1px solid {pal['border']}; }}
+QWidget#sidebar {{ background: {pal['panel']}; border-right: 1px solid {pal['border']}; }}
+QWidget#inspector {{ background: {pal['panel']}; border-left: 1px solid {pal['border']}; }}
+QWidget#subnav {{ border-right: 1px solid {pal['border']}; }}
+QPushButton#nav, QPushButton#subnavButton {{ background: transparent; border: 1px solid transparent;
+    text-align: left; padding: 9px 14px; color: {pal['muted']}; font-weight: 600; }}
+QPushButton#nav:hover, QPushButton#subnavButton:hover {{ background: {pal['card']}; }}
+QPushButton#nav:checked {{ background: {pal['card']}; color: {pal['text']};
+    border-left: 3px solid {pal['g1']}; }}
+QPushButton#subnavButton:checked {{ background: {pal['card']}; color: {pal['text']};
+    border: 1px solid {pal['g1']}; }}
+QLabel#sectionTitle {{ color: {pal['muted']}; font-weight: bold; }}
+QFrame#settingCard {{ background: {pal['panel']}; border: 1px solid {pal['border']};
+    border-radius: {r}px; }}
+QFrame#card {{ background: {pal['card']}; border: 1px solid {pal['border']}; border-radius: {r + 2}px; }}
+QFrame#card:hover {{ border-color: {pal['muted']}; }}
+QFrame#card[active="true"] {{ border: 2px solid {pal['g1']}; }}
+QLabel#namePill {{ background: {pal['input']}; border-radius: {r}px; padding: 3px 10px; }}
+QLabel#kbd {{ background: {pal['input']}; border: 1px solid {pal['border']}; border-radius: 5px;
+    padding: 1px 6px; color: {pal['muted']}; }}
+QToolButton#star {{ background: transparent; border: none; color: {pal['muted']}; }}
+QToolButton#star:checked {{ color: {pal['g1']}; }}
+QPushButton#accent {{ background: {g}; color: {pal['on_accent']}; border-color: transparent; }}
 """

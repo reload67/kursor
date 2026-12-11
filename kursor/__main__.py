@@ -11,7 +11,7 @@ from . import i18n, ipc
 from .i18n import _
 
 CLIENT_COMMANDS = ("toggle", "show", "hide", "next", "prev", "list", "status",
-                   "reload", "chat", "quit")
+                   "reload", "chat", "share", "import", "quit")
 
 HELP = """\
 comandi:
@@ -24,6 +24,8 @@ comandi:
   status            stato corrente (JSON)
   reload            rilegge config.json
   chat              apre l'assistente
+  share [NOME]      stampa il codice di condivisione del mirino
+  import CODICE     aggiunge il mirino di un codice di condivisione
   update            scarica l'ultima versione (git) e riavvia
   quit              chiude il programma
 senza comando: apre le impostazioni (avviando il programma se non è attivo)
@@ -58,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     if cmd in CLIENT_COMMANDS or cmd == "profile":
         if cmd == "profile" and not arg:
             parser.error(_("profile richiede il nome del profilo"))
+        if cmd == "import" and not arg:
+            parser.error(_("import richiede un codice di condivisione"))
         reply = ipc.send(f"{cmd} {arg}".strip())
         if reply is None:
             print(_("kursor non è in esecuzione (avvialo con: kursor run)"),

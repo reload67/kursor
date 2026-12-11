@@ -82,6 +82,8 @@ EN: dict[str, str] = {
     "  status            stato corrente (JSON)\n"
     "  reload            rilegge config.json\n"
     "  chat              apre l'assistente\n"
+    "  share [NOME]      stampa il codice di condivisione del mirino\n"
+    "  import CODICE     aggiunge il mirino di un codice di condivisione\n"
     "  update            scarica l'ultima versione (git) e riavvia\n"
     "  quit              chiude il programma\n"
     "senza comando: apre le impostazioni (avviando il programma se non è attivo)\n":
@@ -95,6 +97,8 @@ EN: dict[str, str] = {
     "  status            current state (JSON)\n"
     "  reload            re-read config.json\n"
     "  chat              open the assistant\n"
+    "  share [NAME]      print the share code of the crosshair\n"
+    "  import CODE       add the crosshair of a share code\n"
     "  update            download the latest version (git) and restart\n"
     "  quit              quit the program\n"
     "no command: open the settings (starting the program if it is not running)\n",
@@ -146,13 +150,10 @@ EN: dict[str, str] = {
     "Pixel rombo": "Pixel diamond",
     "Pixel chevron": "Pixel chevron",
     # --- settings window --------------------------------------------------
-    "libreria mirini": "crosshair library",
     "Nuovo…": "New…",
     "Duplica": "Duplicate",
     "Rinomina…": "Rename…",
     "Elimina": "Delete",
-    "Ripristina preset mancanti": "Restore missing presets",
-    "Mostra mirino sullo schermo": "Show crosshair on screen",
     "Chiudi il programma": "Quit the program",
     "Lingua": "Language",
     "Automatica (sistema)": "Automatic (system)",
@@ -177,11 +178,7 @@ EN: dict[str, str] = {
     "Eliminato «{name}».": "Deleted “{name}”.",
     "Aggiunti {n} preset.": "Added {n} presets.",
     "Hai già tutti i preset.": "You already have all the presets.",
-    "Anteprima": "Preview",
-    "Generale (vale per tutti i tipi)": "General (applies to every type)",
     "Opacità": "Opacity",
-    "Offset X": "Offset X",
-    "Offset Y": "Offset Y",
     "Monitor": "Monitor",
     "Monitor {i}": "Monitor {i}",
     "Automatico (monitor attivo)": "Automatic (active monitor)",
@@ -270,8 +267,6 @@ EN: dict[str, str] = {
     "Modalità: locale (offline)": "Mode: local (offline)",
     "Tasto": "Key",
     "Controller": "Controller",
-    "Aspetto e opzioni…": "Look & options…",
-    "Aspetto e opzioni": "Look & options",
     "Registra": "Record",
     "Cancella": "Clear",
     "Premi un tasto… (Esc annulla)": "Press a key… (Esc cancels)",
@@ -296,8 +291,6 @@ EN: dict[str, str] = {
     "Modalità": "Mode",
     "Chiave API": "API key",
     "Modello": "Model",
-    "Le scorciatoie di un mirino si impostano nella finestra principale (riga «Tasto» e «Controller»). Kursor legge i tasti solo per confrontarli con le tue scorciatoie: non li salva né li invia.":
-        "A crosshair's shortcuts are set in the main window (the “Key” and “Controller” rows). Kursor only reads key presses to compare them with your shortcuts: it never stores or sends them.",
     "In modalità Claude il testo che scrivi e le impostazioni del mirino attuale vengono inviati all'API di Anthropic. La chiave resta nel tuo config.json (oppure usa la variabile ANTHROPIC_API_KEY). In modalità Locale non esce nulla dal computer.":
         "In Claude mode the text you type and the current crosshair settings are sent to Anthropic's API. The key stays in your config.json (or use the ANTHROPIC_API_KEY variable). In Local mode nothing leaves your computer.",
     # assistant
@@ -349,22 +342,185 @@ EN: dict[str, str] = {
         "Hi! I can edit the current crosshair (“make the crosshair red and bigger”, “remove the top line”, “opacity 70%”), create profiles (“create a crosshair called Sniper”), assign keys (“press 1 for this crosshair”, “with the controller press LB”), change the theme and font (“pink theme”, “font Fira Sans”) and the language. Ask me how to do anything!",
     "Non ho capito, ma posso provare con altre parole. Esempi: «fai il mirino ciano», «spessore 3», «aggiungi un punto tondo», «premi L per questo mirino», «tema scuro». Scrivi «aiuto» per l'elenco completo.":
         "I didn't get that, but I can try other words. Examples: “make the crosshair cyan”, “thickness 3”, “add a round dot”, “press L for this crosshair”, “dark theme”. Type “help” for the full list.",
-    "Controller: nella finestra principale, riga «Controller», premi «Registra» e poi i pulsanti (anche combinazioni come LB + A). Su Linux serve python-evdev e far parte del gruppo «input»; su Windows/macOS serve pygame. Oppure scrivimi: «con il controller premi LB per questo mirino».":
-        "Controller: in the main window, “Controller” row, press “Record” and then the buttons (combinations like LB + A work too). On Linux you need python-evdev and membership of the “input” group; on Windows/macOS you need pygame. Or just tell me: “with the controller press LB for this crosshair”.",
-    "Scorciatoie: per ogni mirino c'è la riga «Tasto» (es. 1 o L): premi «Registra» e poi il tasto. Oppure scrivimi «premi 1 per questo mirino». Le scorciatoie globali (mostra/nascondi, successivo…) sono in «Aspetto e opzioni».":
-        "Shortcuts: every crosshair has a “Key” row (e.g. 1 or L): press “Record” and then the key. Or tell me “press 1 for this crosshair”. Global shortcuts (show/hide, next…) are in “Look & options”.",
     "Pixel art: scheda «Pixel art». Tasto sinistro disegna, destro cancella, gli specchi aiutano a farlo simmetrico. «Importa dalla tab Forme» parte dal mirino attuale.":
         "Pixel art: “Pixel art” tab. Left button draws, right button erases, the mirrors keep it symmetrical. “Import from the Shapes tab” starts from the current crosshair.",
     "Immagine: scheda «Immagine», scegli un PNG (meglio con sfondo trasparente). Scale intere (1, 2, 3…) tengono i pixel nitidi.":
         "Image: “Image” tab, pick a PNG (ideally with a transparent background). Whole scales (1, 2, 3…) keep pixels sharp.",
-    "Aspetto: pulsante «Aspetto e opzioni…» → temi (Aurora, Midnight, Light, Bubblegum, Forest), colore accento, carattere e dimensione. Puoi anche scrivermi «tema rosa» o «font Fira Sans».":
-        "Look: “Look & options…” button → themes (Aurora, Midnight, Light, Bubblegum, Forest), accent colour, font and size. You can also tell me “pink theme” or “font Fira Sans”.",
     "Su Hyprland/Wayland puoi usare le scorciatoie di Kursor (leggono /dev/input, gruppo «input») oppure i bind del compositor: guarda hyprland-example.lua nel pacchetto.":
         "On Hyprland/Wayland you can use Kursor's shortcuts (they read /dev/input, “input” group) or the compositor's own binds: see hyprland-example.lua in the package.",
     "Su Windows e macOS Kursor resta nella tray/barra dei menu. I giochi devono essere in finestra senza bordi.":
         "On Windows and macOS Kursor lives in the tray / menu bar. Games must run in borderless windowed mode.",
-    "Sono l'assistente di Kursor: ti aiuto a creare e modificare mirini, assegnare tasti e cambiare l'aspetto dell'app. In modalità «Claude» (Aspetto e opzioni → Assistente) capisco anche richieste più libere.":
-        "I'm Kursor's assistant: I help you create and edit crosshairs, assign keys and change the app's look. In “Claude” mode (Look & options → Assistant) I also understand more free-form requests.",
+    "Controller: pagina «Scorciatoie» (barra a sinistra), colonna «Controller»: premi «Registra» e poi i pulsanti (anche combinazioni come LB + A). Su Linux serve python-evdev e far parte del gruppo «input»; su Windows/macOS serve pygame. Oppure scrivimi: «con il controller premi LB per questo mirino».":
+        "Controller: “Shortcuts” page (left bar), “Controller” column: press “Record” and then the buttons (combinations like LB + A work too). On Linux you need python-evdev and membership of the “input” group; on Windows/macOS you need pygame. Or just tell me: “with the controller press LB for this crosshair”.",
+    "Scorciatoie: nella pagina «Scorciatoie» (barra a sinistra) ogni mirino ha il suo tasto (es. 1 o L): premi «Registra» e poi il tasto. Lì trovi anche quelle globali (mostra/nascondi, successivo…) e «Mira». Oppure scrivimi «premi 1 per questo mirino».":
+        "Shortcuts: on the “Shortcuts” page (left bar) every crosshair has its own key (e.g. 1 or L): press “Record” and then the key. The global ones (show/hide, next…) and “Aim” are there too. Or tell me “press 1 for this crosshair”.",
+    "Aspetto: «Impostazioni» → «Aspetto» → temi (Ember, Aurora, Midnight, Light, Bubblegum, Forest), colore accento, carattere e dimensione. Puoi anche scrivermi «tema rosa» o «font Fira Sans».":
+        "Look: “Settings” → “Look” → themes (Ember, Aurora, Midnight, Light, Bubblegum, Forest), accent colour, font and size. You can also tell me “pink theme” or “font Fira Sans”.",
+    "Sono l'assistente di Kursor: ti aiuto a creare e modificare mirini, assegnare tasti e cambiare l'aspetto dell'app. In modalità «Claude» (Impostazioni → Assistente) capisco anche richieste più libere.":
+        "I'm Kursor's assistant: I help you create and edit crosshairs, assign keys and change the app's look. In “Claude” mode (Settings → Assistant) I also understand more free-form requests.",
+    # --- main window (3.2) -----------------------------------------------
+    "Importato «{name}».":
+        "Imported “{name}”.",
+    "import richiede un codice di condivisione":
+        "import needs a share code",
+    "Condividere: nella libreria o nel Designer premi «Condividi…» per copiare il codice del mirino (inizia con KURSOR-) o esportarlo in PNG. Chi lo riceve usa «Importa codice…». Da terminale: kursor share e kursor import CODICE.":
+        "Sharing: in the library or the Designer press “Share…” to copy the crosshair's code (it starts with KURSOR-) or export it as a PNG. Whoever gets it uses “Import code…”. From a terminal: kursor share and kursor import CODE.",
+    "Mira: pagina «Scorciatoie» → «Mira». Mentre tieni premuto il tasto destro del mouse (o un pulsante del controller, es. LT) Kursor può nascondere il mirino o mostrarne un altro, utile con i mirini dei fucili di precisione.":
+        "Aim: “Shortcuts” page → “Aim”. While you hold the right mouse button (or a controller button, e.g. LT) Kursor can hide the crosshair or show another one, handy with sniper scopes.",
+    "Un mirino fatto con un'immagine non si può condividere con un codice: trasformalo prima in pixel art (tab Pixel art → «Importa dalla tab Immagine»).":
+        "A crosshair made from an image can't be shared as a code: turn it into pixel art first (Pixel art tab → “Import from the Image tab”).",
+    "Codice non valido o incompleto.":
+        "Invalid or incomplete code.",
+    "Mirino importato":
+        "Imported crosshair",
+    "Questo non è un codice Kursor (deve iniziare con {prefix}).":
+        "This is not a Kursor code (it must start with {prefix}).",
+    "Preferito":
+        "Favourite",
+    "Mirino attivo":
+        "Active crosshair",
+    "Mirino acceso":
+        "Crosshair on",
+    "Mostra o nascondi il mirino sullo schermo":
+        "Show or hide the crosshair on screen",
+    "Chiudi il programma (il mirino sparisce)":
+        "Quit the program (the crosshair disappears)",
+    "I tuoi mirini":
+        "Your crosshairs",
+    "Cerca tra i tuoi mirini…":
+        "Search your crosshairs…",
+    "Nessun mirino trovato.":
+        "No crosshair found.",
+    "Modifica nel Designer":
+        "Edit in the Designer",
+    "Esporta PNG…":
+        "Export PNG…",
+    "Codice copiato negli appunti.":
+        "Code copied to the clipboard.",
+    "Importa un mirino":
+        "Import a crosshair",
+    "Importa":
+        "Import",
+    "Esporta come PNG":
+        "Export as PNG",
+    "Generale":
+        "General",
+    "Posizione e monitor…":
+        "Position & monitor…",
+    "Mirini":
+        "Crosshairs",
+    "Designer":
+        "Designer",
+    "Impostazioni":
+        "Settings",
+    "Importa codice…":
+        "Import code…",
+    "Condividi…":
+        "Share…",
+    "Tutti":
+        "All",
+    "★ Preferiti":
+        "★ Favourites",
+    "Codice di condivisione: chi lo riceve lo incolla con «Importa codice…». Contiene solo il disegno, non i tuoi tasti né la posizione.":
+        "Share code: whoever gets it pastes it with “Import code…”. It only holds the design, not your keys or the position.",
+    "Copia codice":
+        "Copy code",
+    "Incolla qui il codice di condivisione (inizia con KURSOR-).":
+        "Paste the share code here (it starts with KURSOR-).",
+    "Mirino spento":
+        "Crosshair off",
+    "Condividi «{name}»":
+        "Share “{name}”",
+    "Immagine salvata in {path}.":
+        "Image saved to {path}.",
+    "Esportazione non riuscita: {err}":
+        "Export failed: {err}",
+    "{n} mirini · clic per usarlo, doppio clic per modificarlo":
+        "{n} crosshairs · click to use one, double-click to edit it",
+    "Mostra, nascondi o cambia mirino con un tasto della tastiera o un pulsante del controller. Kursor legge i tasti solo per confrontarli con le tue scorciatoie: non li salva né li invia.":
+        "Show, hide or switch crosshair with a keyboard key or a controller button. Kursor reads keys only to compare them with your shortcuts: it never stores or sends them.",
+    "Spegnile per disattivare tutto in un colpo.":
+        "Turn them off to disable everything at once.",
+    "Azioni":
+        "Actions",
+    "Mira":
+        "Aim",
+    "Quando miri":
+        "When you aim",
+    "Mentre tieni premuto il tasto destro del mouse (o il pulsante del controller scelto qui sotto).":
+        "While you hold the right mouse button (or the controller button chosen below).",
+    "Mirino mentre miri":
+        "Crosshair while aiming",
+    "Usato con «Mostra un altro mirino», per esempio un mirino da cecchino.":
+        "Used with “Show another crosshair”, e.g. a sniper crosshair.",
+    "Tasto destro del mouse":
+        "Right mouse button",
+    "Su Linux serve il gruppo «input», come per la tastiera.":
+        "On Linux it needs the “input” group, like the keyboard.",
+    "Pulsante del controller":
+        "Controller button",
+    "Di solito LT, il grilletto per mirare.":
+        "Usually LT, the aiming trigger.",
+    "Tema, colori e carattere delle finestre di Kursor.":
+        "Theme, colours and font of Kursor's windows.",
+    "Ember è scuro con accento arancione.":
+        "Ember is dark with an orange accent.",
+    "Pulsanti, selezione e dettagli.":
+        "Buttons, selection and details.",
+    "Posizione e monitor":
+        "Position & monitor",
+    "Su quale schermo appare il mirino.":
+        "Which screen the crosshair appears on.",
+    "Applica a tutti":
+        "Apply to all",
+    "Tutti i mirini":
+        "All crosshairs",
+    "Copia posizione e monitor di questo mirino su tutti gli altri.":
+        "Copy this crosshair's position and monitor to all the others.",
+    "Apri l'assistente":
+        "Open the assistant",
+    "Ripristina":
+        "Restore",
+    "Mirini di esempio":
+        "Example crosshairs",
+    "Rimette i preset che hai cancellato.":
+        "Brings back the presets you deleted.",
+    "Versione":
+        "Version",
+    "Per aggiornare scrivi «kursor update» nel terminale.":
+        "To update, type “kursor update” in a terminal.",
+    "Chiudi Kursor":
+        "Quit Kursor",
+    "Il mirino sparisce finché non riavvii Kursor.":
+        "The crosshair disappears until you start Kursor again.",
+    "Azione":
+        "Action",
+    "Non fare niente":
+        "Do nothing",
+    "Nascondi il mirino":
+        "Hide the crosshair",
+    "Mostra un altro mirino":
+        "Show another crosshair",
+    "Mirino":
+        "Crosshair",
+    "Posizione X":
+        "Position X",
+    "Spostamento orizzontale dal centro, in pixel.":
+        "Horizontal offset from the centre, in pixels.",
+    "Posizione Y":
+        "Position Y",
+    "Spostamento verticale dal centro, in pixel.":
+        "Vertical offset from the centre, in pixels.",
+    "Al centro":
+        "Back to centre",
+    "Posizione copiata su {n} mirini.":
+        "Position copied to {n} crosshairs.",
+    "Categorie":
+        "Categories",
+    "Valgono per il mirino attivo: «{name}».":
+        "These apply to the active crosshair: “{name}”.",
+    "Salva":
+        "Save",
     # --- update ---------------------------------------------------------------
     "Questa copia di Kursor non è stata installata con git, quindi non si può aggiornare da sola.\n"
     "Installa dal repository con: git clone <indirizzo-del-repo> ~/kursor && cd ~/kursor && ./install.sh --deps":

@@ -16,7 +16,7 @@ a = Analysis(
     hiddenimports=["kursor.qtui.app", "kursor.qtui.overlay", "kursor.qtui.settings",
                    "kursor.qtui.pixeleditor", "kursor.qtui.render", "kursor.qtui.chat",
                    "kursor.qtui.options", "kursor.qtui.shortcuts", "kursor.appcore",
-                   "kursor.assistant", "kursor.hotkeys", "kursor.keys", "kursor.themes",
+                   "kursor.assistant", "kursor.hotkeys", "kursor.keys", "kursor.themes", "kursor.share",
                    "pygame",
                    "pynput.keyboard._win32", "pynput.keyboard._darwin",
                    "pynput.mouse._win32", "pynput.mouse._darwin"],
@@ -33,7 +33,7 @@ if is_mac:
         coll, name="Kursor.app", icon=icon, bundle_identifier="app.kursor.overlay",
         info_plist={
             "CFBundleDisplayName": "Kursor",
-            "CFBundleShortVersionString": "3.1.0",
+            "CFBundleShortVersionString": "3.2.0",
             "LSUIElement": True,           # menu-bar app, no Dock icon
             "NSHighDPIRequired": False,
             "NSInputMonitoringUsageDescription":

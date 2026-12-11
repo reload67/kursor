@@ -5,27 +5,35 @@
 **Italiano** · [English](README.en.md)
 
 Mirino (crosshair) personalizzato sempre in primo piano, con **libreria di mirini**:
-scegli, crea, modifica e salva i tuoi. Il mirino è un overlay *click-through*: i
-click passano alla finestra sotto, quindi non ruba mai il mouse né la tastiera.
+scegli, crea, modifica, condividi e salva i tuoi. Il mirino è un overlay *click-through*:
+i click passano alla finestra sotto, quindi non ruba mai il mouse né la tastiera.
 
-* **Forme** – croce con 4 linee regolabili, punto (quadrato/tondo), cerchio, contorno, colore, opacità.
-* **Pixel art** – disegni il mirino pixel per pixel (specchio orizzontale/verticale, gomma).
-* **Immagine** – usi un tuo PNG (meglio con sfondo trasparente).
-* **Libreria** – 8 preset inclusi; nuovo / duplica / rinomina / elimina; si salva da solo.
-* Offset fine (X/Y), scelta del monitor, anteprima con zoom.
-* **Temi e font** – 5 temi (Aurora, Midnight, Light, Bubblegum, Forest) o il tema nativo
-  del sistema, colore accento, carattere e dimensione del testo, angoli arrotondati:
-  *Aspetto e opzioni…* nella finestra principale.
-* **Un tasto per ogni mirino** – nella riga «Tasto» premi *Registra* e poi il tasto
-  (es. `1`, `L`, `Ctrl+F5`): premendolo il mirino cambia subito, anche mentre giochi.
-* **Pulsanti del controller** – riga «Controller»: *Registra* e premi il pulsante o una
-  combinazione (es. `LB + A`). Funziona con pad Xbox/PlayStation/Switch e simili.
+La finestra è divisa come un'app da gaming: **barra in alto** (mirino attivo, anteprima,
+interruttore acceso/spento), **barra laterale** con le pagine e il contenuto al centro.
+
+* **Mirini** – la libreria a schede con anteprima: clic per usarlo, doppio clic per
+  modificarlo, ★ per i preferiti, ricerca per nome, filtro *Tutti / ★ Preferiti*.
+  Nuovo / duplica / rinomina / elimina; 8 preset inclusi; si salva da solo.
+* **Designer** – tela grande al centro (griglia scura con guide) e pannello proprietà a
+  destra: **Forme** (croce con 4 linee, punto, cerchio, contorno, colore, opacità),
+  **Pixel art** (disegni pixel per pixel, specchio, gomma) o **Immagine** (un tuo PNG).
+* **Condividi** – ogni mirino diventa un **codice** (`KURSOR-…`) da incollare su Discord
+  o dove vuoi; *Importa codice* lo aggiunge alla libreria. Puoi anche **esportare un PNG**.
+* **Mira** – tenendo premuto il **tasto destro** del mouse (o un pulsante del controller,
+  es. `LT`) il mirino si **nasconde** oppure passa a **un altro mirino** (es. punto rosso
+  per lo zoom), e torna com'era quando lasci.
+* **Scorciatoie** – una pagina sola, a tabella: azioni globali, un **tasto per ogni
+  mirino** (es. `1`, `L`, `Ctrl+F5`) e i **pulsanti del controller** (es. `LB + A`,
+  pad Xbox/PlayStation/Switch e simili).
+* **Impostazioni** – categorie *Aspetto* (6 temi: **Ember** – scuro con accento arancione,
+  predefinito – Aurora, Midnight, Light, Bubblegum, Forest, o il tema di sistema; colore
+  accento, font, dimensione, angoli), *Posizione e monitor* (spostamento a frecce ◀ ▶ ▲ ▼,
+  ripristina, applica a tutti i mirini), *Assistente*, *Generale* (lingua, versione).
 * **Assistente integrato** – il pulsante *Assistente* (con la mascotte) apre una chat:
-  scrivi «fai il mirino ciano e più grande», «premi L per questo mirino», «tema rosa»,
-  «font Fira Sans»… e lo fa. Vedi sotto cosa è davvero.
-* **Lingue: italiano e inglese.** Si sceglie in basso a sinistra nelle impostazioni (Lingua):
-  *Automatica* segue la lingua del sistema (italiano se è italiano, altrimenti inglese).
-  I nomi dei profili sono dati tuoi e non vengono tradotti dopo la creazione.
+  scrivi «fai il mirino ciano e più grande», «premi L per questo mirino», «tema arancione»,
+  «condividi»… e lo fa. Vedi sotto cosa è davvero.
+* **Lingue: italiano e inglese** (*Impostazioni → Generale → Lingua*). *Automatica* segue
+  la lingua del sistema. I nomi dei profili sono dati tuoi e non vengono tradotti.
 
 | Sistema | Interfaccia | Stato test |
 |---|---|---|
@@ -42,10 +50,15 @@ click passano alla finestra sotto, quindi non ruba mai il mouse né la tastiera.
 
 ## Scorciatoie (tasti e controller)
 
-* **Per mirino**: finestra principale → righe «Tasto» e «Controller». Lo stesso tasto non
-  può essere dato a due mirini (te lo dice). Si possono anche cancellare (✕).
-* **Globali** (mostra/nascondi, successivo, precedente, impostazioni): *Aspetto e opzioni…* →
-  Scorciatoie. Predefinite: `Ctrl+Alt+K` / `N` / `P` / `S`; si disattivano tutte con un interruttore.
+* Tutto nella pagina **Scorciatoie**: *Registra* e premi il tasto o il pulsante; ✕ cancella.
+  Lo stesso tasto non può essere dato a due mirini (te lo dice). I tasti assegnati
+  compaiono anche come etichette sulle schede della libreria.
+* **Globali** (mostra/nascondi, successivo, precedente, impostazioni): predefinite
+  `Ctrl+Alt+K` / `N` / `P` / `S`; si disattivano tutte con un interruttore.
+* **Mira** (sezione *Mira*): *Quando miri* → spento / nascondi il mirino / mostra un altro
+  mirino; scegli il mirino di mira, se usare il tasto destro del mouse e quale pulsante
+  del controller (predefinito `LT`). Su Linux il mouse viene aperto **solo** se la mira è
+  attiva, e si legge solo il tasto destro.
 * Mentre una finestra di Kursor ha la tastiera, le scorciatoie sono ignorate (così puoi digitare).
 * **Come funziona** – *Linux*: legge `/dev/input` con **python-evdev** (funziona anche su
   Wayland, dove le app non possono prenotare tasti globali). Serve far parte del gruppo
@@ -58,7 +71,7 @@ click passano alla finestra sotto, quindi non ruba mai il mouse né la tastiera.
 
 ## L'assistente
 
-Due modalità (*Aspetto e opzioni…* → Assistente):
+Due modalità (*Impostazioni → Assistente*):
 
 * **Locale** (predefinita): non è un modello linguistico, sono **regole** che capiscono
   italiano e inglese. Non esce nulla dal computer. Cambia colore/spessore/lunghezza/opacità,
@@ -74,7 +87,7 @@ Due modalità (*Aspetto e opzioni…* → Assistente):
 
 In entrambe l'assistente può solo cambiare impostazioni di Kursor (ogni valore è
 controllato): **non elimina nulla, non esegue comandi, non legge file**. Per eliminare un
-mirino usa il pulsante *Elimina*.
+mirino usa il pulsante *Elimina* nella libreria.
 
 ## Linux
 
@@ -130,6 +143,8 @@ kursor toggle       mostra / nascondi
 kursor next | prev  profilo successivo / precedente
 kursor profile NOME attiva un profilo      kursor list   elenca i profili
 kursor settings     apre l'app             kursor quit   chiude tutto
+kursor share [NOME] stampa il codice di condivisione del mirino
+kursor import CODICE aggiunge un mirino da un codice
 ```
 
 Funziona allo stesso modo su Sway (`bindsym $mod+F8 exec kursor toggle`), river, ecc.
@@ -161,7 +176,7 @@ Scorciatoie globali predefinite (richiedono `pynput`, e `pygame` per i controlle
 | `Ctrl+Alt+N` / `Ctrl+Alt+P` | profilo successivo / precedente |
 | `Ctrl+Alt+S` | impostazioni |
 
-Cambiale (e aggiungi i controller) in *Aspetto e opzioni…* → Scorciatoie. Il vecchio file
+Cambiale (e aggiungi i controller) nella pagina *Scorciatoie*. Il vecchio file
 `hotkeys.json` non viene più letto.
 
 I giochi devono girare in **finestra senza bordi** (borderless): un overlay non può
@@ -202,7 +217,7 @@ L'app macOS non è firmata: al primo avvio tasto destro → Apri.
 ## Sviluppo
 
 ```bash
-python -m unittest discover -s tests     # 122 test (la parte Qt gira con QT_QPA_PLATFORM=offscreen)
+python -m unittest discover -s tests     # 149 test (la parte Qt gira con QT_QPA_PLATFORM=offscreen)
 ```
 
 Struttura: `kursor/config.py`, `geometry.py`, `ipc.py`, `keys.py`, `hotkeys.py`, `themes.py`, `assistant.py`, `appcore.py` (neutri) · `kursor/gtkui/` (Linux) ·

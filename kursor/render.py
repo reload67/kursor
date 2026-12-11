@@ -180,3 +180,16 @@ def render_surface(ch: Crosshair, background: tuple[float, float, float, float] 
     draw(ctx, ch, e, e)
     surf.flush()
     return surf
+
+
+def save_png(ch: Crosshair, path: str, zoom: int = 4) -> None:
+    """Export the crosshair as a transparent PNG, `zoom` times its real size
+    (capped so the picture stays at most 2048 px wide)."""
+    e = extent(ch)
+    zoom = max(1, min(int(zoom), 2048 // max(1, 2 * e)))
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 2 * e * zoom, 2 * e * zoom)
+    ctx = cairo.Context(surf)
+    ctx.scale(zoom, zoom)
+    draw(ctx, ch, e, e)
+    surf.flush()
+    surf.write_to_png(path)

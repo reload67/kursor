@@ -21,9 +21,50 @@ class CoreMixin:
     def current(self) -> Crosshair:
         return self.store.current()
 
+    def shown(self) -> tuple[Crosshair, bool]:
+        """What the overlay shows now: the active crosshair, unless "aim" is
+        held (right mouse button / controller button) and changes it."""
+        ch, visible = self.store.current(), self.store.visible
+        if getattr(self, "aiming", False):
+            aim = self.store.aim
+            if aim["mode"] == "hide":
+                visible = False
+            elif aim["mode"] == "swap" and aim["profile"] in self.store.profiles:
+                ch = self.store.profiles[aim["profile"]]
+        return ch, visible
+
     def refresh(self) -> None:
-        self.overlay.apply(self.store.current(), self.store.visible)
+        self.overlay.apply(*self.shown())
         self.hotkeys.update(self.store)
+
+    def set_aiming(self, held: bool) -> None:
+        self.aiming = held
+        self.overlay.apply(*self.shown())
+
+    def toggle_favorite(self, name: str) -> bool:
+        ch = self.store.profiles.get(name)
+        if ch is None:
+            return False
+        ch.favorite = not ch.favorite
+        self.schedule_save()
+        return ch.favorite
+
+    def share_code(self, name: str | None = None) -> str:
+        """Share code of a crosshair (the active one by default). Raises ShareError."""
+        from .share import encode
+
+        name = name or self.store.active
+        return encode(name, self.store.profiles[name])
+
+    def import_code(self, code: str) -> str:
+        """Add the crosshair of a share code and make it active. Raises ShareError."""
+        from .share import decode
+
+        name, ch = decode(code)
+        ch.monitor = self.store.current().monitor
+        final = self.store.import_profile(name, ch)
+        self.library_changed()
+        return final
 
     def changed(self) -> None:
         """The active crosshair was edited: redraw now, save shortly."""
@@ -78,6 +119,8 @@ class CoreMixin:
         """A shortcut (keyboard or controller) fired."""
         if action == "profile":
             self.switch_profile(arg)
+        elif action == "aim":
+            self.set_aiming(arg == "1")
         else:
             self.handle(action)
 
@@ -117,6 +160,15 @@ class CoreMixin:
         if cmd == "chat":
             self.open_chat()
             return "ok"
+        if cmd in ("share", "import"):
+            from .share import ShareError
+
+            try:
+                if cmd == "share":
+                    return self.share_code(arg if arg in self.store.profiles else None)
+                return _("Importato «{name}».").format(name=self.import_code(arg))
+            except ShareError as exc:
+                return "error: " + str(exc)
         if cmd == "reload":
             self.store = Store.load(self.store.path)
             self.apply_style()

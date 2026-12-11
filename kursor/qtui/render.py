@@ -165,3 +165,17 @@ def paint_checker(p: QPainter, w: int, h: int, tile: int = 12) -> None:
         for x in range(0, w, tile):
             shade = 56 if (x // tile + y // tile) % 2 == 0 else 77
             p.fillRect(x, y, tile, tile, QColor(shade, shade, shade))
+
+
+def save_png(ch: Crosshair, path: str, zoom: int = 4) -> bool:
+    """Export the crosshair as a transparent PNG, `zoom` times its real size
+    (capped so the picture stays at most 2048 px wide)."""
+    e = extent(ch)
+    zoom = max(1, min(int(zoom), 2048 // max(1, 2 * e)))
+    img = QImage(2 * e * zoom, 2 * e * zoom, QImage.Format_ARGB32_Premultiplied)
+    img.fill(Qt.transparent)
+    p = QPainter(img)
+    p.scale(zoom, zoom)
+    draw(p, ch, e, e)
+    p.end()
+    return img.save(path, "PNG")

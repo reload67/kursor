@@ -223,7 +223,7 @@ class StoreBindings(unittest.TestCase):
         Path(path).write_text(json.dumps(raw))
         r = Store.load(path)
         self.assertEqual((r.ui["theme"], r.ui["font_size"], r.ui["accent"], r.ui["radius"]),
-                         ("aurora", 20, "", 0))
+                         ("ember", 20, "", 0))
         self.assertEqual(r.hotkeys["toggle"], {"key": "", "pad": ""})
         self.assertEqual(r.hotkeys["next"]["key"], "ctrl+alt+n")
         self.assertEqual(r.ai["mode"], "local")

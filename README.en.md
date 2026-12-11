@@ -4,28 +4,36 @@
 
 [Italiano](README.md) · **English**
 
-An always-on-top custom crosshair with a **crosshair library**: pick, create, edit and
-save your own. The crosshair is a *click-through* overlay: clicks go to the window
+An always-on-top custom crosshair with a **crosshair library**: pick, create, edit, share
+and save your own. The crosshair is a *click-through* overlay: clicks go to the window
 underneath, so it never steals the mouse or the keyboard.
 
-* **Shapes** – cross with 4 adjustable lines, dot (square/round), circle, outline, colour, opacity.
-* **Pixel art** – paint the crosshair pixel by pixel (horizontal/vertical mirror, eraser).
-* **Image** – use your own PNG (a transparent background works best).
-* **Library** – 8 built-in presets; new / duplicate / rename / delete; auto-saved.
-* Fine offset (X/Y), monitor choice, preview with zoom.
-* **Themes and fonts** – 5 themes (Aurora, Midnight, Light, Bubblegum, Forest) or the
-  native system theme, accent colour, font and text size, rounded corners:
-  *Look & options…* in the main window.
-* **One key per crosshair** – in the “Key” row press *Record* and then the key
-  (e.g. `1`, `L`, `Ctrl+F5`): pressing it switches the crosshair instantly, even in-game.
-* **Controller buttons** – “Controller” row: *Record* and press the button or a combination
-  (e.g. `LB + A`). Works with Xbox/PlayStation/Switch-style pads.
+The window is laid out like a gaming app: a **top bar** (active crosshair, preview,
+on/off switch), a **sidebar** with the pages, and the content in the middle.
+
+* **Crosshairs** – the card library with previews: click to use one, double-click to
+  edit it, ★ for favourites, search by name, *All / ★ Favourites* filter.
+  New / duplicate / rename / delete; 8 built-in presets; auto-saved.
+* **Designer** – a big canvas in the middle (dark grid with guides) and a properties panel
+  on the right: **Shapes** (cross with 4 lines, dot, circle, outline, colour, opacity),
+  **Pixel art** (paint pixel by pixel, mirror, eraser) or **Image** (your own PNG).
+* **Share** – every crosshair becomes a **code** (`KURSOR-…`) you can paste on Discord or
+  anywhere; *Import code* adds it to the library. You can also **export a PNG**.
+* **Aim** – while you hold the **right mouse button** (or a controller button, e.g. `LT`)
+  the crosshair **hides** or switches to **another crosshair** (e.g. a red dot for scopes),
+  and goes back when you let go.
+* **Shortcuts** – one page, as a table: global actions, **one key per crosshair**
+  (e.g. `1`, `L`, `Ctrl+F5`) and **controller buttons** (e.g. `LB + A`,
+  Xbox/PlayStation/Switch-style pads).
+* **Settings** – categories *Look* (6 themes: **Ember** – dark with an orange accent, the
+  default – Aurora, Midnight, Light, Bubblegum, Forest, or the system theme; accent colour,
+  font, size, corners), *Position & monitor* (◀ ▶ ▲ ▼ arrows, reset, apply to all
+  crosshairs), *Assistant*, *General* (language, version).
 * **Built-in assistant** – the *Assistant* button (with the mascot) opens a chat:
-  write “make the crosshair cyan and bigger”, “press L for this crosshair”, “pink theme”,
-  “font Fira Sans”… and it does it. See below for what it really is.
-* **Languages: Italian and English.** Pick it at the bottom left of the settings (Language):
-  *Automatic* follows the system language (Italian on an Italian system, English otherwise).
-  Profile names are your data and are not translated after they are created.
+  write “make the crosshair cyan and bigger”, “press L for this crosshair”, “orange theme”,
+  “share”… and it does it. See below for what it really is.
+* **Languages: Italian and English** (*Settings → General → Language*). *Automatic* follows
+  the system language. Profile names are your data and are not translated.
 
 | System | UI | Test status |
 |---|---|---|
@@ -41,10 +49,15 @@ underneath, so it never steals the mouse or the keyboard.
 
 ## Shortcuts (keys and controller)
 
-* **Per crosshair**: main window → “Key” and “Controller” rows. The same key can't be given
-  to two crosshairs (it tells you). Clear with ✕.
-* **Global** (show/hide, next, previous, settings): *Look & options…* → Shortcuts. Defaults:
-  `Ctrl+Alt+K` / `N` / `P` / `S`; one switch turns them all off.
+* Everything is on the **Shortcuts** page: *Record* and press the key or button; ✕ clears.
+  The same key can't be given to two crosshairs (it tells you). Assigned keys also show
+  up as tags on the library cards.
+* **Global** (show/hide, next, previous, settings): defaults `Ctrl+Alt+K` / `N` / `P` / `S`;
+  one switch turns them all off.
+* **Aim** (*Aim* section): *When you aim* → off / hide the crosshair / show another
+  crosshair; pick the aiming crosshair, whether to use the right mouse button and which
+  controller button (default `LT`). On Linux the mouse is opened **only** while aiming is
+  on, and only its right button is read.
 * While one of Kursor's windows has the keyboard, shortcuts are ignored (so you can type).
 * **How it works** – *Linux*: reads `/dev/input` through **python-evdev** (works on Wayland
   too, where apps can't grab global keys). You must be in the `input` group:
@@ -57,7 +70,7 @@ underneath, so it never steals the mouse or the keyboard.
 
 ## The assistant
 
-Two modes (*Look & options…* → Assistant):
+Two modes (*Settings → Assistant*):
 
 * **Local** (default): not a language model, it is a set of **rules** that understand
   Italian and English. Nothing leaves your computer. It changes colour/thickness/length/
@@ -73,7 +86,7 @@ Two modes (*Look & options…* → Assistant):
 
 In both modes the assistant can only change Kursor settings (every value is validated):
 **it never deletes anything, runs commands or reads files**. To delete a crosshair use the
-*Delete* button.
+*Delete* button in the library.
 
 ## Linux
 
@@ -127,6 +140,8 @@ kursor toggle        show / hide
 kursor next | prev   next / previous profile
 kursor profile NAME  switch profile        kursor list   list profiles
 kursor settings      open the app          kursor quit   quit everything
+kursor share [NAME]  print the crosshair's share code
+kursor import CODE   add a crosshair from a code
 ```
 
 Works the same on Sway (`bindsym $mod+F8 exec kursor toggle`), river, etc.
@@ -157,7 +172,7 @@ hotkeys (need `pynput`, plus `pygame` for controllers):
 | `Ctrl+Alt+N` / `Ctrl+Alt+P` | next / previous profile |
 | `Ctrl+Alt+S` | settings |
 
-Change them (and add controller buttons) in *Look & options…* → Shortcuts. The old
+Change them (and add controller buttons) on the *Shortcuts* page. The old
 `hotkeys.json` is no longer read.
 
 Games must run in **borderless windowed** mode: an overlay cannot sit above "exclusive
@@ -198,7 +213,7 @@ The macOS app is unsigned: first launch → right-click → Open.
 ## Development
 
 ```bash
-python -m unittest discover -s tests     # 122 tests (the Qt part runs with QT_QPA_PLATFORM=offscreen)
+python -m unittest discover -s tests     # 149 tests (the Qt part runs with QT_QPA_PLATFORM=offscreen)
 ```
 
 Layout: `kursor/config.py`, `geometry.py`, `ipc.py`, `i18n.py`, `keys.py`, `hotkeys.py`, `themes.py`, `assistant.py`, `appcore.py` (neutral) · `kursor/gtkui/` (Linux) ·

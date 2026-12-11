@@ -110,6 +110,8 @@ class LocalRules(unittest.TestCase):
     def test_theme_font_and_language(self):
         self.say("tema rosa")
         self.assertEqual(self.app.store.ui["theme"], "bubblegum")
+        self.say("tema arancione")
+        self.assertEqual(self.app.store.ui["theme"], "ember")
         self.say("tema scuro con accento arancione")
         self.assertEqual(self.app.store.ui["theme"], "midnight")
         self.assertEqual(self.app.store.ui["accent"], "#ff8a00")

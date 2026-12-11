@@ -143,31 +143,112 @@ class QtBackend(unittest.TestCase):
             self.qapp.processEvents()
             self.assertEqual(app.store.active, names[1])
 
-    def test_themes_fonts_and_options_dialog(self):
-        from kursor.qtui.options import OptionsDialog
+    def test_themes_fonts_and_settings_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = self._app(tmp)
             app.open_settings()
-            self.assertIn("QPushButton", app.settings.win.styleSheet())
-            dlg = OptionsDialog(app, app.settings.win)
-            dlg.show()
-            idx = dlg.widgets["theme"].findData("bubblegum")
-            dlg.widgets["theme"].setCurrentIndex(idx)
+            sw = app.settings
+            w = sw.widgets
+            self.assertIn("QPushButton", sw.win.styleSheet())
+            sw.open_settings_category("look")
+            self.assertIs(sw.stack.currentWidget(), sw._pages["settings"])
+            w["theme"].setCurrentIndex(w["theme"].findData("bubblegum"))
             self.assertEqual(app.store.ui["theme"], "bubblegum")
-            self.assertIn(app.store.ui["theme"], ("bubblegum",))
-            self.assertIn("#", app.settings.win.styleSheet())
-            dlg.widgets["font_size"].setValue(13)
+            w["font_size"].setValue(13)
             self.assertEqual(app.store.ui["font_size"], 13)
-            self.assertIn("13pt", app.settings.win.styleSheet())
-            dlg.widgets["theme"].setCurrentIndex(dlg.widgets["theme"].findData("system"))
-            self.assertNotIn("QPushButton", app.settings.win.styleSheet())
-            dlg.widgets["toggle_key"].put("ctrl+alt+h")
-            dlg.widgets["ai_mode"].setCurrentIndex(1)
-            dlg.widgets["ai_key"].setText("sk-x")
+            self.assertIn("13pt", sw.win.styleSheet())
+            w["theme"].setCurrentIndex(w["theme"].findData("system"))
+            self.assertNotIn("QPushButton", sw.win.styleSheet())
+            w["toggle_key"].put("ctrl+alt+h")
+            self.assertEqual(app.store.hotkeys["toggle"]["key"], "ctrl+alt+h")
+            w["ai_mode"].setCurrentIndex(1)
+            w["ai_key"].setText("sk-x")
             self.assertEqual((app.store.ai["mode"], app.store.ai["api_key"]), ("claude", "sk-x"))
+            # position page: arrows move the active crosshair, "apply to all" copies it
+            w["offset_x"].stepUp()
+            w["offset_x"].stepUp()
+            self.assertEqual(app.current().offset_x, 2)
+            w["apply_all"].click()
+            self.assertTrue(all(c.offset_x == 2 for c in app.store.profiles.values()))
+            w["offset_x_reset"].click()
+            self.assertEqual(app.current().offset_x, 0)
             app.flush_save()
             self.assertEqual(Store.load(app.store.path).ui["theme"], "system")
-            dlg.dlg.close()
+            sw.win.close()
+
+    def test_library_cards_favourites_and_search(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._app(tmp)
+            app.open_settings()
+            sw = app.settings
+            names = app.store.names()
+            self.assertEqual(len(sw._cards), len(names))
+            sw._cards[names[2]].star.click()
+            self.assertTrue(app.store.profiles[names[2]].favorite)
+            sw.widgets["filter_fav"].click()
+            shown = [n for n, c in sw._cards.items() if not c.isHidden()]
+            self.assertEqual(shown, [names[2]])
+            sw.widgets["filter_all"].click()
+            sw.widgets["search"].setText(names[1][:4])
+            self.assertIn(names[1], [n for n, c in sw._cards.items() if not c.isHidden()])
+            sw.widgets["search"].setText("zzzz-nothing")
+            self.assertFalse(sw.empty_label.isHidden())
+            sw.widgets["search"].setText("")
+            sw._cards[names[3]].activated.emit(names[3])
+            self.assertEqual(app.store.active, names[3])
+            self.assertTrue(sw._cards[names[3]].property("active"))
+            sw._cards[names[4]].opened.emit(names[4])
+            self.assertIs(sw.stack.currentWidget(), sw._pages["designer"])
+            self.assertEqual(sw.widgets["top_profile"].currentData(), names[4])
+            sw.widgets["top_profile"].setCurrentIndex(0)
+            self.assertEqual(app.store.active, names[0])
+            sw.win.close()
+
+    def test_share_code_import_and_png_export(self):
+        from kursor.share import decode
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._app(tmp)
+            app.open_settings()
+            sw = app.settings
+            app.current().color = "#123456"
+            sw._on_share()
+            code = sw.widgets["share_code"].text()
+            sw._share_dlg.close()
+            self.assertEqual(decode(code)[1].color, "#123456")
+            before = len(app.store.profiles)
+            self.assertIsNone(sw.import_text(code))
+            self.assertEqual(len(app.store.profiles), before + 1)
+            self.assertEqual(app.current().color, "#123456")
+            self.assertIn(app.store.active, sw._cards)
+            self.assertIsNotNone(sw.import_text("not a code"))
+            out = os.path.join(tmp, "x")
+            sw.export_png(out)
+            self.assertTrue(os.path.getsize(out + ".png") > 0)
+            sw.win.close()
+
+    def test_aim_hides_or_swaps_the_crosshair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = self._app(tmp)
+            app.open_settings()
+            w = app.settings.widgets
+            names = app.store.names()
+            w["aim_mode"].setCurrentIndex(w["aim_mode"].findData("hide"))
+            self.assertEqual(app.store.aim["mode"], "hide")
+            d = app.hotkeys.dispatcher
+            d.aim_event("mouse", True)
+            self.qapp.processEvents()
+            self.assertFalse(app.overlay.isVisible())
+            d.aim_event("mouse", False)
+            self.qapp.processEvents()
+            self.assertTrue(app.overlay.isVisible())
+            w["aim_mode"].setCurrentIndex(w["aim_mode"].findData("swap"))
+            w["aim_profile"].setCurrentIndex(w["aim_profile"].findData(names[1]))
+            d.pad_event("lt", True)
+            self.qapp.processEvents()
+            self.assertIs(app.shown()[0], app.store.profiles[names[1]])
+            d.pad_event("lt", False)
+            self.qapp.processEvents()
+            self.assertIs(app.shown()[0], app.current())
             app.settings.win.close()
 
     def test_chat_window_changes_the_crosshair(self):
@@ -194,7 +275,7 @@ class QtBackend(unittest.TestCase):
                 app.set_language("en")
                 self.qapp.processEvents()
                 self.assertEqual(app.chat.win.windowTitle(), "Kursor assistant")
-                self.assertEqual(app.settings.widgets["options"].text(), "Look & options…")
+                self.assertEqual(app.settings.widgets["nav_settings"].text(), "Settings")
             finally:
                 app.store.set_language("it")
                 i18n.set_language("it")

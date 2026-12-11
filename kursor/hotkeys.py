@@ -35,6 +35,8 @@ class Dispatcher:
         self._pad_down: set[str] = set()
         self._pad_peak: set[str] = set()
         self._capture: tuple[str, Callable[[str], None]] | None = None
+        self._aim: tuple[bool, str] = (False, "")   # (right mouse button, controller button)
+        self._aim_held: set[str] = set()
         self._lock = threading.Lock()
 
     # -- configuration ----------------------------------------------------
@@ -48,6 +50,48 @@ class Dispatcher:
                 pads_map.setdefault(frozenset(combo.split("+")), (action, arg))
         with self._lock:
             self._keys, self._pads, self.enabled = keys_map, pads_map, enabled
+
+    def set_aim(self, mouse: bool, pad: str, enabled: bool) -> None:
+        """Which inputs count as "aiming" (held = aim). Disabled: nothing does."""
+        with self._lock:
+            self._aim = (mouse, pad) if enabled else (False, "")
+            release = bool(self._aim_held) and not enabled
+            if release:
+                self._aim_held.clear()
+        if release:
+            self.trigger("aim", "0")
+
+    def wants_mouse(self) -> bool:
+        with self._lock:
+            return self._aim[0]
+
+    def aim_event(self, source: str, down: bool) -> None:
+        """source: "mouse" (right button) or "pad" (the chosen controller button).
+        Fires ("aim", "1") when aiming starts and ("aim", "0") when it ends."""
+        with self._lock:
+            mouse, pad = self._aim
+            wanted = (source == "mouse" and mouse) or (source == "pad" and bool(pad))
+            active = self.enabled
+            held = self._aim_held
+            if down:
+                if not wanted or not active or source in held:
+                    return
+            elif source not in held:
+                return
+        if down:
+            if self.is_blocked():   # e.g. right-click erasing in the pixel editor
+                return
+            with self._lock:
+                start = not held
+                held.add(source)
+            if start:
+                self.trigger("aim", "1")
+        else:
+            with self._lock:
+                held.discard(source)
+                end = not held
+            if end:
+                self.trigger("aim", "0")
 
     def capture(self, kind: str, callback: Callable[[str], None]) -> None:
         """The next key combo (kind "key") or controller combo ("pad") goes to
@@ -90,6 +134,11 @@ class Dispatcher:
     def pad_event(self, name: str, down: bool) -> None:
         if name not in keys.PAD_BUTTONS:
             return
+        with self._lock:
+            aim_pad = self._aim[1]
+            capturing = self._capture is not None and self._capture[0] == "pad"
+        if name == aim_pad and not capturing:
+            self.aim_event("pad", down)
         if down:
             if name in self._pad_down:
                 return
@@ -166,6 +215,8 @@ class EvdevBackend(_ThreadBackend):
             return "pad"
         if ecodes.KEY_A in caps and ecodes.KEY_ENTER in caps:
             return "keyboard"
+        if ecodes.BTN_RIGHT in caps and ecodes.BTN_LEFT in caps:
+            return "mouse"  # only the right button is looked at (for "aim")
         return ""
 
     def _run(self) -> None:
@@ -192,13 +243,19 @@ class EvdevBackend(_ThreadBackend):
                     except OSError:
                         continue
                     kind = self._classify(dev, ecodes)
-                    if not kind:
-                        dev.close()
+                    if not kind or (kind == "mouse" and not self.d.wants_mouse()):
+                        dev.close()  # mice are only read while "aim" uses the right button
                         continue
                     dev._kursor_kind = kind
                     opened[path] = dev
                     sel.register(dev, selectors.EVENT_READ)
                     self.works = True
+                if not self.d.wants_mouse():
+                    for path, dev in list(opened.items()):
+                        if dev._kursor_kind == "mouse":
+                            sel.unregister(dev)
+                            del opened[path]
+                            dev.close()
                 if denied and not opened:
                     self.status(_("kursor: nessun permesso su /dev/input. Aggiungi il tuo utente al gruppo 'input' (sudo usermod -aG input $USER) e riaccedi."))
                     denied = False
@@ -224,6 +281,10 @@ class EvdevBackend(_ThreadBackend):
                 pass
 
     def _handle(self, dev, ev, ecodes, hat_state) -> None:
+        if ev.type == ecodes.EV_KEY and ev.code == ecodes.BTN_RIGHT:
+            if ev.value in (0, 1):
+                self.d.aim_event("mouse", ev.value == 1)
+            return
         if ev.type == ecodes.EV_KEY:
             names = ecodes.bytype[ecodes.EV_KEY].get(ev.code) or ecodes.BTN.get(ev.code) or ""
             names = names if isinstance(names, list) else [names]
@@ -261,8 +322,8 @@ class EvdevBackend(_ThreadBackend):
 
 
 class PynputBackend(_ThreadBackend):
-    """Keyboard on Windows, macOS and X11 (on macOS it needs the Input
-    Monitoring / Accessibility permission)."""
+    """Keyboard (and the right mouse button, for "aim") on Windows, macOS and
+    X11 (on macOS it needs the Input Monitoring / Accessibility permission)."""
     name = "pynput"
 
     @staticmethod
@@ -285,10 +346,24 @@ class PynputBackend(_ThreadBackend):
             on_press=lambda k: self.d.key_event(raw(listener, k), True),
             on_release=lambda k: self.d.key_event(raw(listener, k), False))
         listener.start()
+        clicks = None
+        try:
+            from pynput import mouse
+
+            def on_click(_x, _y, button, pressed):
+                if button == mouse.Button.right:
+                    self.d.aim_event("mouse", pressed)
+
+            clicks = mouse.Listener(on_click=on_click)
+            clicks.start()
+        except Exception:  # no mouse support here: aiming with the mouse is just off
+            clicks = None
         self.works = True
         while not self._stop.is_set():
             time.sleep(0.3)
         listener.stop()
+        if clicks is not None:
+            clicks.stop()
 
 
 class PygameBackend(_ThreadBackend):
@@ -385,6 +460,9 @@ class Hotkeys:
 
     def update(self, store) -> None:
         self.dispatcher.set_bindings(store.bindings(), store.hotkeys_enabled)
+        aim = store.aim
+        self.dispatcher.set_aim(aim["mouse"], aim["pad"],
+                                aim["mode"] != "off" and store.hotkeys_enabled)
 
     def capture_pad(self, callback: Callable[[str], None]) -> None:
         self.dispatcher.capture("pad", lambda combo: self.post(lambda: callback(combo)))

@@ -454,11 +454,13 @@ class LocalEngine:
     def _appearance(self, t: str, original: str, done: list[str]) -> None:
         ex = self.ex
         if re.search(r"\b(tema|theme|stile|look)\b", t):
-            table = [(r"\b(aurora|viola|purple|predefinit\w*|default)\b", "aurora"),
+            table = [(r"\b(ember|brace|predefinit\w*|default)\b", "ember"),
+                     (r"\b(aurora|viola|purple)\b", "aurora"),
                      (r"\b(midnight|scur\w*|dark|notte|night|nero|black)\b", "midnight"),
                      (r"\b(light|chiar\w*|bianc\w*|white)\b", "light"),
                      (r"\b(bubblegum|ros[ae]|pink|carin\w*|cute)\b", "bubblegum"),
                      (r"\b(forest|forest\w*|verde|green|foresta)\b", "forest"),
+                     (r"\b(arancion\w*|orange)\b", "ember"),
                      (r"\b(system|sistema|nativ\w*|classic\w*)\b", "system")]
             for pat, name in table:
                 if re.search(pat, t):
@@ -497,22 +499,26 @@ class LocalEngine:
     # ---- help ------------------------------------------------------------------------
     def _help(self, t: str) -> str:
         topics = [
+            (r"\b(condivid\w*|share|codice|code|esporta\w*|export|importa\w*|import)\b",
+             _("Condividere: nella libreria o nel Designer premi «Condividi…» per copiare il codice del mirino (inizia con KURSOR-) o esportarlo in PNG. Chi lo riceve usa «Importa codice…». Da terminale: kursor share e kursor import CODICE.")),
+            (r"\b(mira|miri|mirare|aim|ads|tasto destro|right click|zoom)\b",
+             _("Mira: pagina «Scorciatoie» → «Mira». Mentre tieni premuto il tasto destro del mouse (o un pulsante del controller, es. LT) Kursor può nascondere il mirino o mostrarne un altro, utile con i mirini dei fucili di precisione.")),
             (r"\b(controller|joypad|gamepad|joystick|xbox|playstation|ps5|ps4)\b",
-             _("Controller: nella finestra principale, riga «Controller», premi «Registra» e poi i pulsanti (anche combinazioni come LB + A). Su Linux serve python-evdev e far parte del gruppo «input»; su Windows/macOS serve pygame. Oppure scrivimi: «con il controller premi LB per questo mirino».")),
+             _("Controller: pagina «Scorciatoie» (barra a sinistra), colonna «Controller»: premi «Registra» e poi i pulsanti (anche combinazioni come LB + A). Su Linux serve python-evdev e far parte del gruppo «input»; su Windows/macOS serve pygame. Oppure scrivimi: «con il controller premi LB per questo mirino».")),
             (r"\b(tasto|tasti|key|keys|scorciatoi\w*|shortcut|hotkey|premi|press)\b",
-             _("Scorciatoie: per ogni mirino c'è la riga «Tasto» (es. 1 o L): premi «Registra» e poi il tasto. Oppure scrivimi «premi 1 per questo mirino». Le scorciatoie globali (mostra/nascondi, successivo…) sono in «Aspetto e opzioni».")),
+             _("Scorciatoie: nella pagina «Scorciatoie» (barra a sinistra) ogni mirino ha il suo tasto (es. 1 o L): premi «Registra» e poi il tasto. Lì trovi anche quelle globali (mostra/nascondi, successivo…) e «Mira». Oppure scrivimi «premi 1 per questo mirino».")),
             (r"\b(pixel|disegn\w*|draw|paint)\b",
              _("Pixel art: scheda «Pixel art». Tasto sinistro disegna, destro cancella, gli specchi aiutano a farlo simmetrico. «Importa dalla tab Forme» parte dal mirino attuale.")),
             (r"\b(immagine|image|png|logo)\b",
              _("Immagine: scheda «Immagine», scegli un PNG (meglio con sfondo trasparente). Scale intere (1, 2, 3…) tengono i pixel nitidi.")),
             (r"\b(tema|theme|font|carattere|colori dell'app|aspetto|look)\b",
-             _("Aspetto: pulsante «Aspetto e opzioni…» → temi (Aurora, Midnight, Light, Bubblegum, Forest), colore accento, carattere e dimensione. Puoi anche scrivermi «tema rosa» o «font Fira Sans».")),
+             _("Aspetto: «Impostazioni» → «Aspetto» → temi (Ember, Aurora, Midnight, Light, Bubblegum, Forest), colore accento, carattere e dimensione. Puoi anche scrivermi «tema rosa» o «font Fira Sans».")),
             (r"\b(hyprland|sway|wayland|bind|autostart|exec)\b",
              _("Su Hyprland/Wayland puoi usare le scorciatoie di Kursor (leggono /dev/input, gruppo «input») oppure i bind del compositor: guarda hyprland-example.lua nel pacchetto.")),
             (r"\b(windows|macos|mac|tray|barra)\b",
              _("Su Windows e macOS Kursor resta nella tray/barra dei menu. I giochi devono essere in finestra senza bordi.")),
             (r"\b(chi sei|who are you|come ti chiami|your name|cosa sei)\b",
-             _("Sono l'assistente di Kursor: ti aiuto a creare e modificare mirini, assegnare tasti e cambiare l'aspetto dell'app. In modalità «Claude» (Aspetto e opzioni → Assistente) capisco anche richieste più libere.")),
+             _("Sono l'assistente di Kursor: ti aiuto a creare e modificare mirini, assegnare tasti e cambiare l'aspetto dell'app. In modalità «Claude» (Impostazioni → Assistente) capisco anche richieste più libere.")),
         ]
         for pat, answer in topics:
             if re.search(pat, t):
