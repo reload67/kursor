@@ -33,7 +33,8 @@ on/off switch), a **sidebar** with the pages, and the content in the middle.
   write “make the crosshair cyan and bigger”, “press L for this crosshair”, “orange theme”,
   “share”… and it does it. See below for what it really is.
 * **Languages: Italian and English** (*Settings → General → Language*). *Automatic* follows
-  the system language. Profile names are your data and are not translated.
+  the system language. The example crosshairs are renamed with the language too (e.g.
+  “Red dot” ↔ “Punto rosso”, copies included); names you type yourself never change.
 
 | System | UI | Test status |
 |---|---|---|

@@ -145,7 +145,7 @@ class CoreMixin:
             return name
         if cmd == "profile":
             if self.switch_profile(arg):
-                return arg
+                return self.store.active
             return _("error: profilo '{name}' inesistente").format(name=arg)
         if cmd == "list":
             return "\n".join(("* " if n == self.store.active else "  ") + n

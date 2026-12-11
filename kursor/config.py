@@ -352,6 +352,7 @@ class Store:
         i18n.set_language(store.language)
         if not store.profiles:
             store._seed()
+        store.localize_names()
         if store.active not in store.profiles:
             store.active = next(iter(store.profiles))
         return store
@@ -411,6 +412,8 @@ class Store:
         return self.profiles[self.active]
 
     def set_active(self, name: str) -> bool:
+        if name not in self.profiles:
+            name = self.localized_name(name)  # "kursor profile 'Red dot'" with Italian names
         if name in self.profiles:
             self.active = name
             return True
@@ -493,6 +496,42 @@ class Store:
     def set_language(self, choice: str) -> None:
         self.language = choice if choice in i18n.CHOICES else "auto"
         i18n.set_language(self.language)
+        self.localize_names()
+
+    # The example crosshairs (and their copies, e.g. "Punto rosso (copia) 2") are
+    # named in the app's language and follow it; a name you typed yourself never changes.
+    _COPY = {"it": " (copia)", "en": " (copy)"}
+
+    @staticmethod
+    def _split_name(name: str) -> tuple[str, str, bool, str] | None:
+        """(preset key in Italian, language of `name`, is a copy, number suffix)."""
+        m = re.fullmatch(r"(.*?)( \(copia\)| \(copy\))?( \d+)?", name)
+        if not m:
+            return None
+        base, copy, num = m.group(1), m.group(2) or "", m.group(3) or ""
+        for key in BUILTIN_PRESETS:
+            for lang, text in (("it", key), ("en", i18n.EN.get(key, key))):
+                if base == text and (not copy or copy == Store._COPY[lang]):
+                    return key, lang, bool(copy), num
+        return None
+
+    def localized_name(self, name: str) -> str:
+        """`name` in the current language if it is an example crosshair's name."""
+        parts = self._split_name(name)
+        if parts is None:
+            return name
+        key, _lang, copy, num = parts
+        return _(key) + (self._COPY[i18n.current()] if copy else "") + num
+
+    def localize_names(self) -> int:
+        """Rename the example crosshairs to the current language; returns how many."""
+        changed = 0
+        for name in self.names():
+            target = self.localized_name(name)
+            if target != name and target not in self.profiles:
+                self.rename(name, target)
+                changed += 1
+        return changed
 
     def delete(self, name: str) -> None:
         if name not in self.profiles:

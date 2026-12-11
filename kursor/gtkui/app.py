@@ -158,7 +158,8 @@ class App(CoreMixin):
 
     def set_language(self, choice: str) -> None:
         """Switch language: windows are rebuilt so every label changes at once."""
-        self.store.set_language(choice)
+        self.store.set_language(choice)   # also renames the example crosshairs
+        self.refresh()                     # shortcuts point at crosshairs by name
         self.schedule_save()
         GLib.idle_add(self.rebuild_settings)
 

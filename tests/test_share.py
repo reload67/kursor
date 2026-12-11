@@ -124,6 +124,45 @@ class StoreExtras(unittest.TestCase):
         self.assertTrue(all(c.offset_x == 7 and c.monitor == "HDMI-A-1" for c in s.profiles.values()))
 
 
+class ExampleNames(unittest.TestCase):
+    def tearDown(self):
+        i18n.set_language("it")
+
+    def test_example_crosshairs_follow_the_language(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            st = Store.load(os.path.join(tmp, "c.json"))
+            st.set_language("it")
+            st.add("Punto rosso (copia)", st.profiles["Punto rosso"])
+            st.add("Mio mirino", st.current())
+            st.profiles["Punto rosso"].hotkey = "l"
+            st.aim["profile"] = "Punto rosso"
+            st.set_active("Cerchio")
+            st.set_language("en")
+            self.assertEqual(st.names()[:2], ["Classic green", "Red dot"])
+            self.assertIn("Red dot (copy)", st.profiles)
+            self.assertIn("Mio mirino", st.profiles)          # typed by the user: kept
+            self.assertEqual(st.profiles["Red dot"].hotkey, "l")
+            self.assertEqual((st.active, st.aim["profile"]), ("Circle", "Red dot"))
+            self.assertTrue(st.set_active("Croce + punto"))   # old name still works
+            self.assertEqual(st.active, "Cross + dot")
+            st.save()
+            st.set_language("it")
+            self.assertIn("Punto rosso (copia)", st.profiles)
+            # a saved file in the other language is renamed when loaded
+            again = Store.load(st.path)
+            self.assertIn("Red dot", again.profiles)
+
+    def test_never_overwrites_an_existing_crosshair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            st = Store.load(os.path.join(tmp, "c.json"))
+            st.set_language("it")
+            st.add("Red dot", Crosshair(color="#00ff00"))   # same name as the translation
+            st.set_language("en")
+            self.assertIn("Punto rosso", st.profiles)        # left alone: no clash
+            self.assertEqual(st.profiles["Red dot"].color, "#00ff00")
+            self.assertEqual(len(st.profiles), 9)
+
+
 class AimDispatcher(unittest.TestCase):
     def setUp(self):
         self.fired = []

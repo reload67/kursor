@@ -33,7 +33,8 @@ interruttore acceso/spento), **barra laterale** con le pagine e il contenuto al 
   scrivi «fai il mirino ciano e più grande», «premi L per questo mirino», «tema arancione»,
   «condividi»… e lo fa. Vedi sotto cosa è davvero.
 * **Lingue: italiano e inglese** (*Impostazioni → Generale → Lingua*). *Automatica* segue
-  la lingua del sistema. I nomi dei profili sono dati tuoi e non vengono tradotti.
+  la lingua del sistema. Anche i mirini di esempio cambiano nome con la lingua (es.
+  «Punto rosso» ↔ «Red dot», copie comprese); i nomi che scrivi tu restano come sono.
 
 | Sistema | Interfaccia | Stato test |
 |---|---|---|

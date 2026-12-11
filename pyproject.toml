@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kursor"
-version = "3.2.1"
+version = "3.2.2"
 description = "Crosshair overlay with library, editor, themes, shortcuts and a built-in assistant for Linux, Windows and macOS"
 readme = "README.md"
 requires-python = ">=3.10"
